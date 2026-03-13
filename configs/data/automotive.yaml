@@ -1,0 +1,34 @@
+dataset:
+  instruction_format: "chatml"
+  domains:
+    - navigation
+    - climate
+    - media
+    - vehicle_status
+  samples_per_domain: 200
+  preference_pairs_per_sample: 2
+  toxicity_threshold: 0.3
+  dedup_threshold: 0.85
+  mixing_weights:
+    instruction: 0.5
+    preference: 0.3
+    synthetic: 0.2
+  output_dir: "data/processed"
+
+privacy:
+  entities:
+    - entity_type: "PERSON"
+      strategy: "replace"
+      score_threshold: 0.7
+    - entity_type: "EMAIL_ADDRESS"
+      strategy: "redact"
+      score_threshold: 0.5
+    - entity_type: "PHONE_NUMBER"
+      strategy: "redact"
+      score_threshold: 0.5
+    - entity_type: "LOCATION"
+      strategy: "hash"
+      score_threshold: 0.7
+  hmac_secret: "change-me-in-production"
+  locale: "en_US"
+  audit_log_path: "logs/privacy_audit.jsonl"

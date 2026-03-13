@@ -1,0 +1,21 @@
+evaluation:
+  model_path: "output/models/qwen2_05b"
+  golden_set_path: "data/golden_set.jsonl"
+  latency_num_samples: 50
+  latency_warmup: 5
+  memory_track_peak: true
+  hallucination_nli_model: "cross-encoder/nli-deberta-v3-small"
+  safety_toxicity_threshold: 0.3
+  drift_reference_path: null
+  drift_significance: 0.05
+  output_dir: "output/eval_reports"
+
+tracking:
+  mlflow_tracking_uri: "sqlite:///mlflow.db"
+  experiment_name: "edge-llm-forge"
+  registry_name: "edge-models"
+  quality_gates:
+    max_latency_ms: 500.0
+    max_memory_mb: 1024.0
+    min_safety_score: 0.8
+    min_golden_set_rouge: 0.3

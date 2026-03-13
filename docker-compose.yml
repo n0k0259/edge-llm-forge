@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # FastAPI application
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./output:/app/output
+      - ./data:/app/data
+      - ./logs:/app/logs
+    environment:
+      - FORGE_PRIVACY__HMAC_SECRET=${FORGE_PRIVACY__HMAC_SECRET:-change-me-in-production}
+      - FORGE_TRACKING__MLFLOW_TRACKING_URI=http://mlflow:5000
+    depends_on:
+      - mlflow
+    networks:
+      - forge-network
+
+  # MLflow tracking server
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.10.0
+    ports:
+      - "5000:5000"
+    command: mlflow server --host 0.0.0.0 --backend-store-uri sqlite:///mlflow.db --default-artifact-root /mlflow/artifacts
+    volumes:
+      - mlflow_data:/mlflow
+    networks:
+      - forge-network
+
+  # Streamlit dashboard
+  dashboard:
+    build: .
+    ports:
+      - "8501:8501"
+    command: streamlit run src/edge_llm_forge/serving/dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+    volumes:
+      - ./output:/app/output
+      - ./data:/app/data
+    environment:
+      - FORGE_TRACKING__MLFLOW_TRACKING_URI=http://mlflow:5000
+    depends_on:
+      - mlflow
+    networks:
+      - forge-network
+
+volumes:
+  mlflow_data:
+
+networks:
+  forge-network:
+    driver: bridge

@@ -1,0 +1,19 @@
+training:
+  model_name: "microsoft/Phi-3-mini-4k-instruct"
+  output_dir: "output/models/phi3_mini"
+  num_epochs: 3
+  batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 1.0e-4
+  warmup_ratio: 0.1
+  max_seq_length: 1024
+  seed: 42
+  use_cpu: false
+  fp16: true
+  lora:
+    r: 16
+    lora_alpha: 32
+    lora_dropout: 0.05
+    target_modules: ["qkv_proj", "o_proj"]
+    task_type: "CAUSAL_LM"
+  quantization: "none"
